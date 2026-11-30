@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ocean Depth Zones &amp; Hydrostatic Pressure Calculator (0m–7,000m)</title>
+    <meta
+      name="description"
+      content="Interactive 0m–7,000m ocean depth converter (meters, fathoms, feet, atm/bar/PSI) and five-zone marine reference built as an open companion to Fathom Depth."
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://aufarfathoni.github.io/ocean-zones-guide/" />
+    <style>
+      :root {
+        --bg: #04101d;
+        --surface: #0a1d31;
+        --surface-2: #0f2842;
+        --border: #1e4266;
+        --text: #e6f2ff;
+        --muted: #93b4d4;
+        --accent: #38d9f5;
+        --accent-2: #fbbf24;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(180deg, #06182c 0%, #030b16 100%);
+        color: var(--text);
+        line-height: 1.6;
+        overflow-x: hidden;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 28px 18px 60px;
+      }
+      header {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 20px;
+        margin-bottom: 24px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-weight: 700;
+      }
+      h1 {
+        margin: 8px 0 10px;
+        font-size: clamp(1.6rem, 3.8vw, 2.3rem);
+        line-height: 1.2;
+      }
+      .lead { color: var(--muted); margin: 0 0 14px; }
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .btn {
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: #031525;
+      }
+      .btn.secondary {
+        background: transparent;
+        color: var(--text);
+        border-color: var(--border);
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 22px;
+      }
+      .slider-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      input[type="range"] {
+        flex: 1 1 240px;
+        accent-color: var(--accent);
+        height: 8px;
+      }
+      input[type="number"] {
+        width: 112px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 600;
+      }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+      }
+      .preset-btn {
+        cursor: pointer;
+        padding: 6px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 13px;
+      }
+      .preset-btn:hover { border-color: var(--accent); }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .metric {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .metric-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+      .metric-val { font-size: 20px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+      .zone-detail h2 { margin: 0 0 6px; font-size: 1.25rem; }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .chip {
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #0d2b45;
+        border: 1px solid #24517a;
+        color: #cbe8ff;
+      }
+      .table-wrap { overflow-x: auto; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th, td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th { color: var(--accent); font-weight: 600; }
+      a { color: var(--accent); }
+      a:hover { text-decoration: underline; }
+      footer {
+        margin-top: 32px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <div class="eyebrow">Open-Source Deep-Sea Reference · 0m – 7,000m</div>
+        <h1>Ocean Depth Zones &amp; Hydrostatic Pressure Calculator</h1>
+        <p class="lead">
+          Convert meters, fathoms, feet, and seawater pressure (atm, bar, PSI) across five ocean depth zones—built as an open companion reference for
+          <a href="https://fathomdepth.com">Fathom Depth</a>, the free 3D rare-answer deep-sea trivia game where every point descends 10 meters deeper.
+        </p>
+        <div class="cta-row">
+          <a class="btn" href="https://fathomdepth.com">Play Today's 3D Daily Dive</a>
+          <a class="btn secondary" href="https://fathomdepth.com/blog/from-sunlit-reef-to-mariana-trench-ocean-zones-guide">Read the Full 5-Zone Guide</a>
+        </div>
+      </header>
+
+      <section class="card" aria-labelledby="calc-heading">
+        <h2 id="calc-heading" style="margin-top:0">Interactive Depth &amp; Pressure Converter</h2>
+        <div class="slider-row">
+          <label for="depth-range" style="font-weight:600">Depth (m):</label>
+          <input id="depth-range" type="range" min="0" max="7000" step="10" value="1500" />
+          <input id="depth-input" type="number" min="0" max="7000" step="10" value="1500" aria-label="Depth in meters" />
+        </div>
+        <div class="presets" aria-label="Notable ocean depth presets">
+          <button class="preset-btn" type="button" data-depth="350">350m Kelp Reef</button>
+          <button class="preset-btn" type="button" data-depth="1500">1,500m Free Explore Limit</button>
+          <button class="preset-btn" type="button" data-depth="3800">3,800m Titanic Wreck</button>
+          <button class="preset-btn" type="button" data-depth="4800">4,800m Black Smokers</button>
+          <button class="preset-btn" type="button" data-depth="7000">7,000m Hadal Sanctuary</button>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="metric-label">Fathoms</div>
+            <div class="metric-val" id="m-fathoms">820.2 fm</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Feet</div>
+            <div class="metric-val" id="m-feet">4,921 ft</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Pressure (atm / bar)</div>
+            <div class="metric-val" id="m-atm">150.1 atm</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Pressure (PSI)</div>
+            <div class="metric-val" id="m-psi">2,206 PSI</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Trivia Score Equivalent</div>
+            <div class="metric-val" id="m-pts">150 / 700 pts</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Nearest Landmark</div>
+            <div class="metric-val" id="m-landmark" style="font-size:15px">Free 3D Explore Horizon</div>
+          </div>
+        </div>
+
+        <div class="zone-detail" id="zone-detail">
+          <h2 id="z-name">Great Blue Hole Cavern (1,000m – 2,400m)</h2>
+          <p id="z-meta" style="color:var(--muted);margin:4px 0 10px">
+            Mesopelagic → Upper Bathypelagic · Temp: 6°C → 3°C · Light: &lt; 0.1%
+          </p>
+          <p id="z-summary" style="margin:0 0 10px">
+            Karst limestone overhangs narrow the overhead turquoise skylight. Pressure exceeds 100 atm and bioluminescence replaces sunlight.
+          </p>
+          <div class="chips" id="z-species">
+            <span class="chip">Giant Squid</span>
+            <span class="chip">Vampire Squid</span>
+            <span class="chip">Sperm Whale</span>
+            <span class="chip">Barreleye Fish</span>
+            <span class="chip">Oarfish</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="zones-table-heading">
+        <h2 id="zones-table-heading" style="margin-top:0">Five Continuous Ocean Zones (0m – 7,000m)</h2>
+        <p style="color:var(--muted)">
+          In <a href="https://fathomdepth.com/how-to-play">Fathom Depth's 7-round rare-answer trivia rules</a>, each round awards 10 to 100 points (1 point = 10 meters). Reaching 7,000m requires seven consecutive Abyssal Gem answers while dodging crowd-magnet Schelling-point traps.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Zone</th>
+                <th>Depth Band</th>
+                <th>Temp &amp; Light</th>
+                <th>Signature Life &amp; Landmarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Sunlit Coral Reef Shelf</strong></td>
+                <td>0m – 1,000m</td>
+                <td>24°C → 6°C · Sunlit to twilight</td>
+                <td>Manta ray, giant kelp, schooling fish, Eiffel Tower &amp; Burj Khalifa benchmarks</td>
+              </tr>
+              <tr>
+                <td><strong>2. Great Blue Hole Cavern</strong></td>
+                <td>1,000m – 2,400m</td>
+                <td>6°C → 3°C · Shrinking skylight</td>
+                <td>Giant squid, barreleye fish, karst stalactite overhang, 1,500m free-explore horizon</td>
+              </tr>
+              <tr>
+                <td><strong>3. Midnight Seamount &amp; Shipwreck</strong></td>
+                <td>2,400m – 4,000m</td>
+                <td>3°C → 1.8°C · Aphotic</td>
+                <td>Moon jellyfish, anglerfish, dumbo octopus, sunken wooden schooner &amp; Titanic depth</td>
+              </tr>
+              <tr>
+                <td><strong>4. Abyssal Hydrothermal Vents</strong></td>
+                <td>4,000m – 5,600m</td>
+                <td>1.5°C ambient / 350°C+ vents</td>
+                <td>Black smoker chimneys, giant tube worms, yeti crab, Mont Blanc benchmark</td>
+              </tr>
+              <tr>
+                <td><strong>5. Hadal Mariana Trench</strong></td>
+                <td>5,600m – 7,000m</td>
+                <td>1°C → 2°C · Sonar only</td>
+                <td>Mariana snailfish, supergiant amphipod, Denali benchmark, 7,000m Abyssal Sanctuary</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="resources-heading">
+        <h2 id="resources-heading" style="margin-top:0">Related Deep-Sea Trivia Guides &amp; Strategy</h2>
+        <ul>
+          <li>
+            <a href="https://fathomdepth.com">Fathom Depth Home</a> — Play the free UTC Daily Dive plus 11 replayable chapters across 532 decks with zero login required.
+          </li>
+          <li>
+            <a href="https://fathomdepth.com/blog/krillion-unlimited-alternative-free-3d-rare-answer-trivia">Krillion Unlimited Alternative Overview</a> — Breakdown of the 532-deck structure, free chapter progression, and 3D submersible hulls (Mk.I–Mk.V).
+          </li>
+          <li>
+            <a href="https://fathomdepth.com/blog/how-to-beat-schelling-point-traps-in-rare-answer-trivia">Beating Schelling-Point "Too Clever" Traps</a> — Why seemingly obscure picks like <em>Iceland</em> or <em>Platypus</em> collide with 36% of players and how to reach 850m–1,000m tiers.
+          </li>
+          <li>
+            <a href="https://fathomdepth.com/blog/from-sunlit-reef-to-mariana-trench-ocean-zones-guide">Inside the Five Ocean Zones of Fathom Depth</a> — Complete visual tour of all 31 discoverable Field Guide species and depth milestones.
+          </li>
+          <li>
+            <a href="https://fathomdepth.com/blog">All Fathom Depth Guides</a> — Strategy notes, scoring breakdowns, and ocean exploration references.
+          </li>
+          <li>
+            <a href="https://fathom-depth-calc.netlify.app/">Rare-Answer Trivia Score &amp; Dive Depth Simulator</a> — Model 7-round runs and Mk.I–Mk.V hull unlocks.
+          </li>
+          <li>
+            <a href="https://fathom-depth-atlas.vercel.app/">Deep-Sea Species Field Guide (0m–7,000m)</a> — Filterable marine biology atlas across all five ocean zones.
+          </li>
+          <li>
+            <a href="https://fathom-depth-strategy.onrender.com/">Schelling-Point Trap Analyzer</a> — Practice avoiding Too Clever collisions across six trivia categories.
+          </li>
+          <li>
+            <a href="https://aufarfathoni.itch.io/fathom-depth">Fathom Depth on itch.io</a> — Indie game showcase and browser launch page.
+          </li>
+        </ul>
+      </section>
+
+      <footer>
+        MIT-licensed open companion utility. Zero trackers, zero cookies, pure client-side calculation. Formulas approximate hydrostatic seawater pressure at ~1 atm per 10.06m plus 1 atm surface pressure.
+      </footer>
+    </main>
+
+    <script type="module">
+      import { calculateDepthMetrics } from './calc.mjs';
+
+      const rangeEl = document.getElementById('depth-range');
+      const inputEl = document.getElementById('depth-input');
+      const els = {
+        fathoms: document.getElementById('m-fathoms'),
+        feet: document.getElementById('m-feet'),
+        atm: document.getElementById('m-atm'),
+        psi: document.getElementById('m-psi'),
+        pts: document.getElementById('m-pts'),
+        landmark: document.getElementById('m-landmark'),
+        zName: document.getElementById('z-name'),
+        zMeta: document.getElementById('z-meta'),
+        zSummary: document.getElementById('z-summary'),
+        zSpecies: document.getElementById('z-species'),
+      };
+
+      function render(depth) {
+        const res = calculateDepthMetrics(depth);
+        rangeEl.value = String(res.meters);
+        inputEl.value = String(res.meters);
+        els.fathoms.textContent = `${res.fathoms.toLocaleString()} fm`;
+        els.feet.textContent = `${res.feet.toLocaleString()} ft`;
+        els.atm.textContent = `${res.pressureAtm} atm / ${res.pressureBar} bar`;
+        els.psi.textContent = `${res.pressurePsi.toLocaleString()} PSI`;
+        els.pts.textContent = `${res.triviaPoints} / 700 pts`;
+        els.landmark.textContent = `${res.nearestLandmark.label} (${res.nearestLandmark.meters.toLocaleString()}m)`;
+        els.zName.textContent = `${res.zone.name} (${res.zone.minM.toLocaleString()}m – ${res.zone.maxM.toLocaleString()}m)`;
+        els.zMeta.textContent = `${res.zone.oceanographicZone} · Temp: ${res.zone.tempC} · Light: ${res.zone.lightPct}`;
+        els.zSummary.textContent = res.zone.summary;
+        els.zSpecies.replaceChildren(
+          ...res.zone.species.map((sp) => {
+            const span = document.createElement('span');
+            span.className = 'chip';
+            span.textContent = sp;
+            return span;
+          })
+        );
+      }
+
+      rangeEl.addEventListener('input', (e) => render(e.target.value));
+      inputEl.addEventListener('input', (e) => render(e.target.value));
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => render(btn.dataset.depth));
+      });
+      render(1500);
+    </script>
+  </body>
+</html>
