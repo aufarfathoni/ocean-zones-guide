@@ -53,3 +53,4 @@ MIT
 - [Read the Docs — Fathom Depth Player Manual](https://fathom-depth.readthedocs.io/en/latest/)
 - [Surge.sh — Ocean Zones & Rarity Scoring Reference](https://fathom-depth-guide.surge.sh/)
 - [WordleLikeGames — Fathom Depth Listing](https://wordlelikegames.com/games/fathom-depth)
+- [Neocities — Fathom Depth 11 Free Trivia Topics Field Guide](https://fathomdepth.neocities.org/)
